@@ -26,6 +26,21 @@ import () {
   fi
 }
 
+load_conf () {
+  if [[ -z $loadConfPath ]]; then
+    local utilsPath="$script_dir/data/config"
+  else
+    local utilsPath="$loadConfPath"
+  fi
+  if [[ -f $utilsPath/$1 ]]; then
+    [[ $loadConfNoImport == 1 ]] || import $1
+  else
+    echo "配置文件 $1 不存在，恢复默认配置"
+    cp -r "$script_dir/default/$1" "$utilsPath/"
+    [[ $loadConfNoImport == 1 ]] || import $1
+  fi
+}
+
 unset_utils_var () {
   # 类型可以是env var 或者函数
   for var in "${utilsVar[@]}"

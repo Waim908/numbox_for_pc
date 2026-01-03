@@ -1,52 +1,28 @@
-#!/bin/bash
-
-# 单选任务菜单（Zenity + Radiolist）
-# 用户只能选择一个操作
-
-options=(
-    1 "启动开发环境" FALSE
-    2 "启动测试环境" TRUE   # 默认选中此项
-    3 "启动生产模拟环境" FALSE
-    4 "仅启动数据库服务" FALSE
-    5 "仅启动 Web 服务" FALSE
-)
-
-WIDTH=700
-HEIGHT=400
-
-selected=$(zenity --list \
-    --title="🚀 请选择运行模式" \
-    --text="<b>您希望以哪种模式启动应用？</b>\n（只能选择一项）" \
-    --column=" " \
-    --column="ID" \
-    --column="模式说明" \
-    --radiolist \
-    --width="$WIDTH" \
-    --height="$HEIGHT" \
-    --ok-label="确定" \
-    --cancel-label="取消" \
-    "${options[@]}")
-
-# 处理取消
-if [ $? -ne 0 ]; then
-    zenity --warning --text="操作已取消。" --width=300
-    exit 0
-fi
-
-# 解析结果（Zenity 返回带引号的字符串，如 "2"）
-choice="${selected//\"/}"
-
-# 显示选择结果
-case "$choice" in
-    1) msg="正在启动 <b>开发环境</b>（含调试工具）…" ;;
-    2) msg="正在启动 <b>测试环境</b>（标准配置）…" ;;
-    3) msg="正在启动 <b>生产模拟环境</b>（性能优化）…" ;;
-    4) msg="仅启动 <b>数据库服务</b>…" ;;
-    5) msg="仅启动 <b>Web 服务</b>…" ;;
-    *) msg="未知选项：$choice" ;;
-esac
-
-zenity --info \
-    --title="✅ 已确认" \
-    --text="$msg" \
-    --width=500
+. utils/yad.sh  
+yadArgs=(
+    --form --columns=2
+    --field "容器名:TXT" "$ctr_name"
+    --field "字体DPI:NUM" "${fonr_dpi:-120}"
+    --field "虚拟桌面背景颜色:CLR" "${color_hex:-#000000}"
+    --field "注册表类型:RO" "Drectx图形"
+    --field "csmt(多线程命令流/0x3):CB" "${csmt:-0x3}!0x0!0x1!0x2!0x3"
+    --field "OffscreenRenderingMode(离屏渲染/fbo):CB" "${offscreen:-fbo}!backbuffer!fbo"
+    --field "renderer(渲染后端/gl):CB" "${renderer:-gl}!gdi!gl!vulkan"
+    --field "shader_backend(着色器后端/glsl):CB" "${shader_backend:-glsl}!glsl!ard!none"
+    --field "strict_shader_math(严格着色器计算/0x0):CB" "${strict_shader_math:-0x0}!0x1!0x0"
+    --field "UseGLSL(使用GLSL/enabled):CB" "${useGLSL:-enabled}!disabled!enabled"
+    --field "VideoMemorySize(视频内存(例子：2048M)/auto):TXT" "${videoMem:-auto}"
+    --field "VideoPciDeviceID(视频pci设备id,伪装显卡/auto):TXT" "${videoPciDid:-auto}"
+    --field "VideoPciVendorID(视频pci标识符id,伪装显卡/auto):TXT" "${videoPciVid:-auto}"
+    --field "注册表类型:RO" "Drectx输入"
+    --field "MouseWarpOverride(覆盖鼠标指针(定位?)/enable):CB" "${mouseWarp:-enable}!enable!disable!force"
+    --field "注册表类型:RO" "驱动(音频去winecfg修改)"
+    --field "Graphics(显示)/auto:CB" "${graphics:-auto}!x11,wayland!wayland,x11!x11!wayland"
+    --field "注册表类型:RO" "Version"
+    --field "Version(伪装windows版本/win10):CB" "${version:-win10}!win10!win81!win8!win7!win2008!vista!win2003!winxp!win2k!nt40!winme!win98!win95!win31"
+    --button "编辑dxvk配置文件:1"
+    --button "编辑环境变量:2"
+    --button "应用设置到容器:98"
+    --button "取消:99"
+  )
+  baseYadArgs='' yad2 "$1" "编辑容器设置\n注册表资料=> https://gitlab.winehq.org/wine/wine/-/wikis/Useful-Registry-Keys"
